@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>おみくじ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Yu Gothic", "YuGothic", "游ゴシック", "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: #e8e0d5;
+      background-image: radial-gradient(#cfc5b4 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #2b2623;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* スマホサイズの枠 */
+    .container {
+      width: 100%;
+      max-width: 390px;
+      min-height: 700px;
+      max-height: 92dvh;
+      background-color: #fffdf9;
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(43, 38, 35, 0.2);
+      padding: 32px 20px;
+      text-align: center;
+      position: relative;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 実機のスマホ幅（430px以下）では余白をなくして全画面にフィット */
+    @media (max-width: 430px) {
+      body {
+        padding: 0;
+        background: #fffdf9;
+      }
+      .container {
+        max-width: 100%;
+        min-height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 24px 16px;
+      }
+    }
+
+    /* 最初のUI（タイトル画像全体がクリック可能） */
+    .title-screen {
+      width: 100%;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .title-screen:hover {
+      transform: scale(1.02);
+    }
+
+    .title-screen:active {
+      transform: scale(0.98);
+    }
+
+    .title-image {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    .title-fallback {
+      display: none;
+      padding: 60px 20px;
+      font-size: 2.2rem;
+      color: #b32d26;
+      letter-spacing: 0.25em;
+    }
+
+    /* クリック誘導画像 */
+    .tap-hint-area {
+      margin-top: 20px;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    .tap-hint-image {
+      max-width: 80%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .tap-hint-fallback {
+      display: none;
+      font-size: 0.9rem;
+      color: #6b5e53;
+      letter-spacing: 0.15em;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* おみくじ筒エリア（クリック後に表示） */
+    .box-area {
+      display: none;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .omikuji-box-image {
+      max-width: 180px;
+      max-height: 240px;
+      width: auto;
+      height: auto;
+      display: block;
+    }
+
+    .omikuji-box-fallback {
+      display: none;
+      width: 80px;
+      height: 145px;
+      background: linear-gradient(90deg, #b83227, #d6453a 40%, #962219);
+      border-radius: 6px;
+      position: relative;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      border-top: 8px solid #c5a059;
+      border-bottom: 8px solid #c5a059;
+      justify-content: center;
+      align-items: center;
+      color: #fffdf9;
+      font-size: 1.3rem;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.3em;
+    }
+
+    .shaking {
+      animation: shake 0.5s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      20% { transform: translateY(-10px) rotate(-6deg); }
+      40% { transform: translateY(6px) rotate(6deg); }
+      60% { transform: translateY(-12px) rotate(-5deg); }
+      80% { transform: translateY(4px) rotate(5deg); }
+    }
+
+    .drawing-text {
+      font-size: 0.95rem;
+      color: #6b5e53;
+      letter-spacing: 0.2em;
+    }
+
+    /* 結果エリア */
+    .result-area {
+      display: none;
+      width: 100%;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-image-wrapper {
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .result-image {
+      max-width: 100%;
+      max-height: 62dvh;
+      width: auto;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .result-fallback {
+      display: none;
+      padding: 40px 20px;
+      font-size: 3rem;
+      font-weight: bold;
+      color: #b32d26;
+      letter-spacing: 0.2em;
+    }
+
+    /* もう一度引く画像ボタン */
+    .retry-btn-area {
+      display: inline-block;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .retry-btn-area:hover {
+      transform: scale(1.03);
+    }
+
+    .retry-btn-area:active {
+      transform: scale(0.97);
+    }
+
+    .retry-image {
+      max-width: 75%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* 画像が読み込めない場合のフォールバックボタン */
+    .btn-fallback {
+      display: none;
+      background-color: #b32d26;
+      color: #fffdf9;
+      border: 2px solid #c5a059;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-family: inherit;
+      letter-spacing: 0.2em;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(179, 45, 38, 0.3);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- ① 最初のUI：タイトル画像（クリックで開始） -->
+    <div id="title-screen" class="title-screen">
+      <img id="title-img" class="title-image" src="タイトル.PNG" alt="おみくじ">
+      <h1 id="title-fallback" class="title-fallback">おみくじ</h1>
+
+      <div class="tap-hint-area">
+        <img id="tap-hint-img" class="tap-hint-image" src="クリック.png" alt="クリックしておみくじを引く">
+        <p id="tap-hint-fallback" class="tap-hint-fallback">クリックしておみくじを引く</p>
+      </div>
+    </div>
+
+    <!-- ② おみくじ筒を振る画面 -->
+    <div id="box-area" class="box-area">
+      <img id="omikuji-box-img" class="omikuji-box-image" src="おみくじ筒.PNG" alt="おみくじ筒">
+      <div id="omikuji-box-fallback" class="omikuji-box-fallback">おみくじ</div>
+      <p class="drawing-text">おみくじを振っています…</p>
+    </div>
+
+    <!-- ③ 結果画面（画像表示） -->
+    <div id="result-section" class="result-area">
+      <div class="result-image-wrapper">
+        <img id="result-img" class="result-image" src="" alt="おみくじの結果">
+        <div id="result-fallback" class="result-fallback"></div>
+      </div>
+      <div id="retry-btn" class="retry-btn-area">
+        <img id="retry-img" class="retry-image" src="クリック2.png" alt="もう一度引く">
+        <button id="retry-fallback" class="btn-fallback" type="button">もう一度引く</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const titleScreen = document.getElementById("title-screen");
+    const titleImg = document.getElementById("title-img");
+    const titleFallback = document.getElementById("title-fallback");
+    const tapHintImg = document.getElementById("tap-hint-img");
+    const tapHintFallback = document.getElementById("tap-hint-fallback");
+    const boxArea = document.getElementById("box-area");
+    const omikujiBoxImg = document.getElementById("omikuji-box-img");
+    const omikujiBoxFallback = document.getElementById("omikuji-box-fallback");
+    const resultSection = document.getElementById("result-section");
+    const resultImg = document.getElementById("result-img");
+    const resultFallback = document.getElementById("result-fallback");
+    const retryBtn = document.getElementById("retry-btn");
+    const retryImg = document.getElementById("retry-img");
+    const retryFallback = document.getElementById("retry-fallback");
+
+    // タイトル画像の読み込みに失敗した場合のフォールバック
+    titleImg.onerror = () => {
+      titleImg.style.display = "none";
+      titleFallback.style.display = "block";
+    };
+
+    // クリック画像の読み込みに失敗した場合のフォールバック
+    tapHintImg.onerror = () => {
+      tapHintImg.style.display = "none";
+      tapHintFallback.style.display = "block";
+    };
+
+    // おみくじ筒画像の読み込みに失敗した場合のフォールバック
+    omikujiBoxImg.onerror = () => {
+      omikujiBoxImg.style.display = "none";
+      omikujiBoxFallback.style.display = "flex";
+    };
+
+    // 結果画像の読み込みに失敗した場合のフォールバック
+    resultImg.onerror = () => {
+      resultImg.style.display = "none";
+      resultFallback.style.display = "block";
+    };
+
+    // もう一度引く画像の読み込みに失敗した場合のフォールバック
+    retryImg.onerror = () => {
+      retryImg.style.display = "none";
+      retryFallback.style.display = "inline-block";
+    };
+
+    // 表示する画像と運勢名のリスト
+    const omikujiResults = [
+      { name: "大吉", img: "大吉.jpg" },
+      { name: "吉",   img: "吉.jpg" },
+      { name: "中吉", img: "中吉.jpg" },
+      { name: "小吉", img: "小吉.jpg" },
+      { name: "末吉", img: "末吉.jpg" },
+      { name: "凶",   img: "凶.jpg" }
+    ];
+
+    // ① タイトル画像をクリックしたら、筒を振る画面へ
+    titleScreen.addEventListener("click", () => {
+      titleScreen.classList.add("hidden");
+      boxArea.style.display = "flex";
+      omikujiBoxImg.classList.add("shaking");
+      omikujiBoxFallback.classList.add("shaking");
+
+      // 3秒間振ってから結果を表示
+      setTimeout(() => {
+        omikujiBoxImg.classList.remove("shaking");
+        omikujiBoxFallback.classList.remove("shaking");
+        boxArea.style.display = "none";
+
+        // ランダムに1つ選択
+        const randomIndex = Math.floor(Math.random() * omikujiResults.length);
+        const picked = omikujiResults[randomIndex];
+
+        // 画像をセット
+        resultImg.style.display = "block";
+        resultFallback.style.display = "none";
+        resultImg.src = picked.img;
+        resultImg.alt = picked.name;
+        resultFallback.textContent = picked.name;
+
+        // 結果画面を表示
+        resultSection.style.display = "block";
+      }, 3000);
+    });
+
+    // 「もう一度引く」画像クリックで最初のタイトル画像画面に戻る
+    retryBtn.addEventListener("click", () => {
+      resultSection.style.display = "none";
+      titleScreen.classList.remove("hidden");
+    });
+  </script>
+
+</body>
+</html>
