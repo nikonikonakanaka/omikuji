@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -24,7 +25,6 @@
       padding: 16px;
     }
 
-    /* スマホサイズの枠 */
     .container {
       width: 100%;
       max-width: 390px;
@@ -43,12 +43,12 @@
       align-items: center;
     }
 
-    /* 実機のスマホ幅（430px以下）では余白をなくして全画面にフィット */
     @media (max-width: 430px) {
       body {
         padding: 0;
         background: #fffdf9;
       }
+
       .container {
         max-width: 100%;
         min-height: 100dvh;
@@ -59,7 +59,6 @@
       }
     }
 
-    /* 最初のUI（タイトル画像全体がクリック可能） */
     .title-screen {
       width: 100%;
       cursor: pointer;
@@ -91,7 +90,6 @@
       letter-spacing: 0.25em;
     }
 
-    /* クリック誘導画像 */
     .tap-hint-area {
       margin-top: 20px;
       animation: pulse 1.8s ease-in-out infinite;
@@ -116,7 +114,6 @@
       50% { opacity: 0.45; }
     }
 
-    /* おみくじ筒エリア（クリック後に表示） */
     .box-area {
       display: none;
       width: 100%;
@@ -170,7 +167,6 @@
       letter-spacing: 0.2em;
     }
 
-    /* 結果エリア */
     .result-area {
       display: none;
       width: 100%;
@@ -205,7 +201,6 @@
       letter-spacing: 0.2em;
     }
 
-    /* もう一度引く画像ボタン */
     .retry-btn-area {
       display: inline-block;
       cursor: pointer;
@@ -227,7 +222,6 @@
       margin: 0 auto;
     }
 
-    /* 画像が読み込めない場合のフォールバックボタン */
     .btn-fallback {
       display: none;
       background-color: #b32d26;
@@ -247,130 +241,206 @@
     }
   </style>
 </head>
+
 <body>
 
   <div class="container">
-    <!-- ① 最初のUI：タイトル画像（クリックで開始） -->
+
+    <!-- ① タイトル画面 -->
     <div id="title-screen" class="title-screen">
-      <img id="title-img" class="title-image" src="タイトル.PNG" alt="おみくじ">
+
+      <img
+        id="title-img"
+        class="title-image"
+        src="タイトル.PNG"
+        alt="おみくじ"
+      >
+
       <h1 id="title-fallback" class="title-fallback">おみくじ</h1>
 
       <div class="tap-hint-area">
-        <img id="tap-hint-img" class="tap-hint-image" src="クリック.png" alt="クリックしておみくじを引く">
-        <p id="tap-hint-fallback" class="tap-hint-fallback">クリックしておみくじを引く</p>
+        <img
+          id="tap-hint-img"
+          class="tap-hint-image"
+          src="クリック.png"
+          alt="クリックしておみくじを引く"
+        >
+
+        <p id="tap-hint-fallback" class="tap-hint-fallback">
+          クリックしておみくじを引く
+        </p>
       </div>
+
     </div>
 
     <!-- ② おみくじ筒を振る画面 -->
     <div id="box-area" class="box-area">
-      <img id="omikuji-box-img" class="omikuji-box-image" src="おみくじ筒.PNG" alt="おみくじ筒">
-      <div id="omikuji-box-fallback" class="omikuji-box-fallback">おみくじ</div>
+
+      <img
+        id="omikuji-box-img"
+        class="omikuji-box-image"
+        src="omikuji-box.PNG"
+        alt="おみくじ筒"
+      >
+
+      <div id="omikuji-box-fallback" class="omikuji-box-fallback">
+        おみくじ
+      </div>
+
       <p class="drawing-text">おみくじを振っています…</p>
+
     </div>
 
-    <!-- ③ 結果画面（画像表示） -->
+    <!-- ③ 結果画面 -->
     <div id="result-section" class="result-area">
+
       <div class="result-image-wrapper">
-        <img id="result-img" class="result-image" src="" alt="おみくじの結果">
+
+        <img
+          id="result-img"
+          class="result-image"
+          src=""
+          alt="おみくじの結果"
+        >
+
         <div id="result-fallback" class="result-fallback"></div>
+
       </div>
+
       <div id="retry-btn" class="retry-btn-area">
-        <img id="retry-img" class="retry-image" src="クリック2.png" alt="もう一度引く">
-        <button id="retry-fallback" class="btn-fallback" type="button">もう一度引く</button>
+
+        <img
+          id="retry-img"
+          class="retry-image"
+          src="クリック2.png"
+          alt="もう一度引く"
+        >
+
+        <button
+          id="retry-fallback"
+          class="btn-fallback"
+          type="button"
+        >
+          もう一度引く
+        </button>
+
       </div>
+
     </div>
+
   </div>
 
   <script>
+
     const titleScreen = document.getElementById("title-screen");
     const titleImg = document.getElementById("title-img");
     const titleFallback = document.getElementById("title-fallback");
+
     const tapHintImg = document.getElementById("tap-hint-img");
     const tapHintFallback = document.getElementById("tap-hint-fallback");
+
     const boxArea = document.getElementById("box-area");
     const omikujiBoxImg = document.getElementById("omikuji-box-img");
     const omikujiBoxFallback = document.getElementById("omikuji-box-fallback");
+
     const resultSection = document.getElementById("result-section");
     const resultImg = document.getElementById("result-img");
     const resultFallback = document.getElementById("result-fallback");
+
     const retryBtn = document.getElementById("retry-btn");
     const retryImg = document.getElementById("retry-img");
     const retryFallback = document.getElementById("retry-fallback");
 
-    // タイトル画像の読み込みに失敗した場合のフォールバック
+    // タイトル画像の読み込みエラー
     titleImg.onerror = () => {
       titleImg.style.display = "none";
       titleFallback.style.display = "block";
     };
 
-    // クリック画像の読み込みに失敗した場合のフォールバック
+    // クリック画像の読み込みエラー
     tapHintImg.onerror = () => {
       tapHintImg.style.display = "none";
       tapHintFallback.style.display = "block";
     };
 
-    // おみくじ筒画像の読み込みに失敗した場合のフォールバック
+    // おみくじ筒画像の読み込みエラー
     omikujiBoxImg.onerror = () => {
       omikujiBoxImg.style.display = "none";
       omikujiBoxFallback.style.display = "flex";
     };
 
-    // 結果画像の読み込みに失敗した場合のフォールバック
+    // 結果画像の読み込みエラー
     resultImg.onerror = () => {
       resultImg.style.display = "none";
       resultFallback.style.display = "block";
     };
 
-    // もう一度引く画像の読み込みに失敗した場合のフォールバック
+    // もう一度引く画像の読み込みエラー
     retryImg.onerror = () => {
       retryImg.style.display = "none";
       retryFallback.style.display = "inline-block";
     };
 
-    // 表示する画像と運勢名のリスト
+    // おみくじの結果
     const omikujiResults = [
       { name: "大吉", img: "大吉.jpg" },
-      { name: "吉",   img: "吉.jpg" },
+      { name: "吉", img: "吉.jpg" },
       { name: "中吉", img: "中吉.jpg" },
       { name: "小吉", img: "小吉.jpg" },
       { name: "末吉", img: "末吉.jpg" },
-      { name: "凶",   img: "凶.jpg" }
+      { name: "凶", img: "凶.jpg" }
     ];
 
-    // ① タイトル画像をクリックしたら、筒を振る画面へ
+    // タイトル画像をクリックしたら筒を振る
     titleScreen.addEventListener("click", () => {
+
       titleScreen.classList.add("hidden");
+
       boxArea.style.display = "flex";
+
       omikujiBoxImg.classList.add("shaking");
       omikujiBoxFallback.classList.add("shaking");
 
-      // 3秒間振ってから結果を表示
+      // 3秒間振る
       setTimeout(() => {
+
         omikujiBoxImg.classList.remove("shaking");
         omikujiBoxFallback.classList.remove("shaking");
+
         boxArea.style.display = "none";
 
-        // ランダムに1つ選択
-        const randomIndex = Math.floor(Math.random() * omikujiResults.length);
+        // ランダムに結果を選ぶ
+        const randomIndex = Math.floor(
+          Math.random() * omikujiResults.length
+        );
+
         const picked = omikujiResults[randomIndex];
 
-        // 画像をセット
+        // 結果画像を表示
         resultImg.style.display = "block";
         resultFallback.style.display = "none";
+
         resultImg.src = picked.img;
         resultImg.alt = picked.name;
+
         resultFallback.textContent = picked.name;
 
-        // 結果画面を表示
         resultSection.style.display = "block";
+
       }, 3000);
+
     });
 
-    // 「もう一度引く」画像クリックで最初のタイトル画像画面に戻る
+    // もう一度引く
     retryBtn.addEventListener("click", () => {
+
       resultSection.style.display = "none";
+
+      // タイトル画面に戻る
       titleScreen.classList.remove("hidden");
+
     });
+
   </script>
 
 </body>
